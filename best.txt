@@ -1,0 +1,71 @@
+import os
+from openlane.config import Config
+
+# --- Environment Variable Settings for Physical and Timing Optimization ---
+# These variables will be read by OpenLane tools behind the scenes.
+# They are not directly part of the Config.interactive object,
+# but will affect how the design flow is executed.
+
+# FP_CORE_UTIL: Controls core area utilization. Lower values (e.g., 0.55 or 0.50)
+# provide more white space in the floorplan. This is crucial for routability and buffering.
+os.environ['FP_CORE_UTIL'] = '0.55'
+
+# DPL_CELL_PADDING: Adds padding (empty space) around each placed cell.
+# This provides space for buffers and filler cells. Try larger values like 4 or 5.
+os.environ['DPL_CELL_PADDING'] = '4'
+
+# SYNTH_MAX_FANOUT: Limits the maximum fanout of gates during synthesis.
+# High fanout leads to large capacitive loads and poor slew.
+# Reducing this (e.g., to 6 or 5) encourages earlier buffer insertion.
+os.environ['SYNTH_MAX_FANOUT'] = '6'
+
+# GRT_OPT_CELL_MAX_AREA: Allows the global router to use larger area cells (stronger drivers)
+# for timing/slew improvements. Increase this value significantly (e.g., 100).
+os.environ['GRT_OPT_CELL_MAX_AREA'] = '100'
+
+# CTS_MAX_SLEW: Maximum slew limit for clock signals during Clock Tree Synthesis.
+# Poor clock slew can trigger slew issues everywhere.
+# (This value is PDK-dependent, try 0.2 if slew is still very high)
+os.environ['CTS_MAX_SLEW'] = '0.2'
+
+# CTS_MAX_CAP: Maximum capacitance limit on clock nets during CTS.
+# Excessive clock capacitance worsens clock slew.
+# (This value is PDK-dependent, try 0.05 if cap violations are still high)
+os.environ['CTS_MAX_CAP'] = '0.05'
+
+# DIODE_INSERTION_STRATEGY: Enables diode insertion for hold violations.
+# (Value 1 often means aggressive mode, but this can be very OpenLane version specific)
+# Try this if hold violations are still significant. If it causes an error, remove/comment it out.
+# os.environ['DIODE_INSERTION_STRATEGY'] = '1'
+
+# PL_TIMING_DRIVEN: Enables timing optimization during the placement stage.
+# If supported by your OpenLane version, this is EXTREMELY HELPFUL.
+# os.environ['PL_TIMING_DRIVEN'] = '1'
+
+# ROUTE_TIMING_DRIVEN: Enables timing optimization during the routing stage.
+# Similar to PL_TIMING_DRIVEN, EXTREMELY HELPFUL if supported.
+# os.environ['ROUTE_TIMING_DRIVEN'] = '1'
+
+
+# --- Basic OpenLane Config.interactive() Configuration ---
+# These parameters are known not to cause "Unknown key" errors.
+Config.interactive(
+    DESIGN_NAME = "qft3_top_pipelined",
+    VERILOG_FILES = [
+        "qft3_top_pipelined.v",
+        "swap_gate_pipelined.v",
+        "crot_pi_4_gate_pipelined.v",
+        "crot_pi_2_gate_pipelined.v",
+        "h_gate_simplified.v",
+        "fixed_point_params.vh"
+    ],
+    PDK="gf180mcuC",
+    CLOCK_PORT="clk",
+    CLOCK_NET="clk",
+    CLOCK_PERIOD=1250,
+    PRIMARY_GDSII_STREAMOUT_TOOL="klayout"
+)
+
+# After running this cell, you will invoke your OpenLane flow,
+# for example: !python3 -m openlane.cli.main --flow sky130_mpw_flow.json
+# (the command to run the OpenLane flow might be different in your setup)

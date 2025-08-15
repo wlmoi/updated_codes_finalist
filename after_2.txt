@@ -1,0 +1,84 @@
+RESULT: 
+┏━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┓
+┃                      ┃ Hold     ┃ Reg to   ┃          ┃          ┃ of which  ┃ Setup    ┃           ┃          ┃           ┃ of which ┃           ┃          ┃
+┃                      ┃ Worst    ┃ Reg      ┃          ┃ Hold Vio ┃ reg to    ┃ Worst    ┃ Reg to    ┃ Setup    ┃ Setup Vio ┃ reg to   ┃ Max Cap   ┃ Max Slew ┃
+┃ Corner/Group         ┃ Slack    ┃ Paths    ┃ Hold TNS ┃ Count    ┃ reg       ┃ Slack    ┃ Reg Paths ┃ TNS      ┃ Count     ┃ reg      ┃ Violatio… ┃ Violati… ┃
+┡━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━┩
+│ Overall              │ -0.1520  │ -0.1520  │ -1.1482  │ 81       │ 81        │ 543.7933 │ 1236.4091 │ 0.0000   │ 0         │ 0        │ 1         │ 1908     │
+│ nom_tt_025C_5v00     │ -0.0459  │ -0.0459  │ -0.0601  │ 2        │ 2         │ 740.9588 │ 1242.8523 │ 0.0000   │ 0         │ 0        │ 1         │ 1859     │
+│ nom_ss_125C_4v50     │ 0.2066   │ 0.2066   │ 0.0000   │ 0        │ 0         │ 552.7667 │ 1237.0260 │ 0.0000   │ 0         │ 0        │ 1         │ 1884     │
+│ nom_ff_n40C_5v50     │ -0.1468  │ -0.1468  │ -1.0473  │ 25       │ 25        │ 818.3081 │ 1245.4315 │ 0.0000   │ 0         │ 0        │ 1         │ 1851     │
+│ min_tt_025C_5v00     │ -0.0390  │ -0.0390  │ -0.0519  │ 2        │ 2         │ 745.7974 │ 1243.1355 │ 0.0000   │ 0         │ 0        │ 1         │ 1855     │
+│ min_ss_125C_4v50     │ 0.2183   │ 0.2183   │ 0.0000   │ 0        │ 0         │ 560.4778 │ 1237.5342 │ 0.0000   │ 0         │ 0        │ 1         │ 1884     │
+│ min_ff_n40C_5v50     │ -0.1420  │ -0.1420  │ -0.9768  │ 24       │ 24        │ 821.5776 │ 1245.6147 │ 0.0000   │ 0         │ 0        │ 1         │ 1851     │
+│ max_tt_025C_5v00     │ -0.0535  │ -0.0535  │ -0.0704  │ 3        │ 3         │ 734.9841 │ 1242.5082 │ 0.0000   │ 0         │ 0        │ 1         │ 1861     │
+│ max_ss_125C_4v50     │ 0.1935   │ 0.1935   │ 0.0000   │ 0        │ 0         │ 543.7933 │ 1236.4091 │ 0.0000   │ 0         │ 0        │ 1         │ 1908     │
+│ max_ff_n40C_5v50     │ -0.1520  │ -0.1520  │ -1.1482  │ 25       │ 25        │ 813.8028 │ 1245.2122 │ 0.0000   │ 0         │ 0        │ 1         │ 1851     │
+└──────────────────────┴──────────┴──────────┴──────────┴──────────┴───────────┴──────────┴───────────┴──────────┴───────────┴──────────┴───────────┴──────────┘
+
+
+SETTINGS AS FOLLOWS: 
+
+import os
+from openlane.config import Config
+
+# --- Pengaturan Variabel Lingkungan untuk Optimasi Fisik dan Timing (LEBIH AGRESISF LAGI) ---
+
+# FP_CORE_UTIL: Mengontrol utilitas area inti. Nilai yang lebih rendah memberi lebih banyak ruang putih di floorplan.
+# Menurunkan dari 0.50 ke 0.45 akan memberi tool fleksibilitas MAKSIMAL. Ini sangat krusial.
+os.environ['FP_CORE_UTIL'] = '0.45'
+
+# DPL_CELL_PADDING: Menambahkan padding (jarak kosong) di sekitar setiap sel yang ditempatkan.
+# Meningkatkan dari 5 ke 6 akan memberi lebih banyak ruang lokal untuk buffer dan sel filler.
+os.environ['DPL_CELL_PADDING'] = '6'
+
+# SYNTH_MAX_FANOUT: Membatasi jumlah maksimum fanout gerbang selama sintesis.
+# Mengurangi dari 5 ke 4 akan MENDORONG LEBIH BANYAK penyisipan buffer lebih awal,
+# ini adalah cara paling langsung untuk mengatasi slew dan cap.
+os.environ['SYNTH_MAX_FANOUT'] = '4'
+
+# GRT_OPT_CELL_MAX_AREA: Mengizinkan global router menggunakan sel dengan area yang lebih besar (driver lebih kuat)
+# untuk perbaikan timing/slew. Tingkatkan dari 150 ke 200 agar tool bisa memilih buffer sangat besar.
+os.environ['GRT_OPT_CELL_MAX_AREA'] = '200'
+
+# CTS_MAX_SLEW: Batas slew maksimum untuk sinyal clock selama Clock Tree Synthesis.
+# Mengurangi dari 0.15 ke 0.10 akan membuat tool lebih ketat dalam menjaga kualitas slew clock.
+os.environ['CTS_MAX_SLEW'] = '0.10'
+
+# CTS_MAX_CAP: Batas kapasitansi maksimum pada net clock selama CTS.
+# Nilai 0.05 sudah cukup ketat, kita pertahankan.
+os.environ['CTS_MAX_CAP'] = '0.05'
+
+# DIODE_INSERTION_STRATEGY: Mengaktifkan penyisipan dioda untuk hold violations.
+# Kita akan MENGAKTIFKANNYA kembali untuk mengatasi hold violations. Perlu diingat, ini tidak secara langsung mengatasi masalah cap/slew.
+# Jika ini menyebabkan error "Unknown key" lagi, kita akan hapus.
+os.environ['DIODE_INSERTION_STRATEGY'] = '1'
+
+# PL_TIMING_DRIVEN dan ROUTE_TIMING_DRIVEN:
+# Kita tidak akan mengaktifkan ini lagi di sini untuk menghindari error "Unknown key"
+# kecuali jika Anda dapat mengonfirmasi dari dokumentasi OpenLane Anda
+# bahwa variabel lingkungan ini memiliki nama yang berbeda atau didukung dengan cara lain.
+
+
+# --- Konfigurasi Dasar OpenLane yang Pasti Diterima oleh Config.interactive() ---
+# Parameter-parameter ini adalah yang telah terbukti tidak menyebabkan error "Unknown key".
+Config.interactive(
+    DESIGN_NAME = "qft3_top_pipelined",
+    VERILOG_FILES = [
+        "qft3_top_pipelined.v",
+        "swap_gate_pipelined.v",
+        "crot_pi_4_gate_pipelined.v",
+        "crot_pi_2_gate_pipelined.v",
+        "h_gate_simplified.v",
+        "fixed_point_params.vh"
+    ],
+    PDK="gf180mcuC",
+    CLOCK_PORT="clk",
+    CLOCK_NET="clk",
+    CLOCK_PERIOD=1250, # Tetap biarkan ini pada 1250 ns.
+    PRIMARY_GDSII_STREAMOUT_TOOL="klayout"
+)
+
+# Setelah sel ini dijalankan, Anda akan memanggil alur OpenLane Anda,
+# misalnya: !python3 -m openlane.cli.main --flow sky130_mpw_flow.json
+# (perintah untuk menjalankan alur OpenLane mungkin berbeda di setup Anda)
